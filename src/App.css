@@ -1,0 +1,21 @@
+.app-shell {
+  min-height: 100vh;
+}
+
+.app-content {
+  margin-left: var(--sb-width, 260px);
+  min-height: 100vh;
+  transition: margin-left 220ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.app-content--collapsed {
+  margin-left: var(--sb-width-collapsed, 80px);
+}
+
+/* Sidebar becomes an overlay drawer below 900px, so content goes full-width */
+@media (max-width: 900px) {
+  .app-content,
+  .app-content--collapsed {
+    margin-left: 0;
+  }
+}

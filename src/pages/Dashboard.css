@@ -1,0 +1,637 @@
+:root {
+  --mh-olive: #66793e;
+  --mh-olive-deep: #46552b;
+  --mh-olive-pale: #e7ebd6;
+  --mh-paper: #faf6ec;
+  --mh-paper-raised: #fffdf7;
+  --mh-ink: #2b2a1e;
+  --mh-ink-soft: rgba(43, 42, 30, 0.62);
+  --mh-ink-faint: rgba(43, 42, 30, 0.4);
+  --mh-rule: rgba(43, 42, 30, 0.13);
+  --mh-veg: #3f7d3a;
+  --mh-nonveg: #a6392b;
+  --mh-gold: #b8862f;
+}
+
+.dashboard-page * {
+  box-sizing: border-box;
+}
+
+.dashboard-page {
+  font-family: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  background: var(--mh-paper);
+  color: var(--mh-ink);
+  width: 100%;
+  min-height: 100vh;
+  padding: 2.5rem 2rem 4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.dashboard-page > * {
+  width: 100%;
+  max-width: 1180px;
+}
+
+/* ---------- Loading ---------- */
+.dashboard-loading {
+  padding: 5rem 1rem;
+  text-align: center;
+  color: var(--mh-ink-soft);
+  font-size: 0.95rem;
+  width: 100%;
+  max-width: 1180px;
+}
+
+/* ---------- Header ---------- */
+.dashboard-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.75rem;
+  flex-wrap: wrap;
+}
+
+.dashboard-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--mh-olive-deep);
+  margin: 0 0 0.35rem;
+}
+
+.dashboard-header h1 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  font-size: 1.9rem;
+  margin: 0 0 0.35rem;
+  line-height: 1.15;
+}
+
+.dashboard-header p {
+  font-size: 0.9rem;
+  color: var(--mh-ink-soft);
+  margin: 0;
+}
+
+.dashboard-refresh {
+  border: 1.4px solid var(--mh-olive);
+  background: var(--mh-paper-raised);
+  color: var(--mh-olive-deep);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.65rem 1.15rem;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.dashboard-refresh:hover {
+  background: var(--mh-olive);
+  color: var(--mh-paper-raised);
+}
+
+.dashboard-refresh:focus-visible {
+  outline: 2px solid var(--mh-olive-deep);
+  outline-offset: 2px;
+}
+
+/* ---------- Error ---------- */
+.dashboard-error {
+  background: #f7e8e5;
+  border: 1px solid rgba(166, 57, 43, 0.25);
+  color: var(--mh-nonveg);
+  border-radius: 10px;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 1.25rem;
+}
+
+/* ---------- Filters ---------- */
+.dashboard-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.dashboard-filter {
+  border: 1.4px solid var(--mh-rule);
+  background: var(--mh-paper-raised);
+  color: var(--mh-ink-soft);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.82rem;
+  padding: 0.55rem 1.05rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.dashboard-filter:hover {
+  border-color: var(--mh-olive);
+  color: var(--mh-olive-deep);
+}
+
+.dashboard-filter.active {
+  background: var(--mh-olive);
+  border-color: var(--mh-olive);
+  color: var(--mh-paper-raised);
+}
+
+.dashboard-filter:focus-visible {
+  outline: 2px solid var(--mh-olive-deep);
+  outline-offset: 2px;
+}
+
+/* ---------- Custom date filter ---------- */
+.dashboard-custom-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  background: var(--mh-paper-raised);
+  border: 1px solid var(--mh-rule);
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.dashboard-custom-filter > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.dashboard-custom-filter label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--mh-olive-deep);
+}
+
+.dashboard-custom-filter input[type="date"] {
+  font-family: inherit;
+  font-size: 0.85rem;
+  color: var(--mh-ink);
+  border: 1.4px solid var(--mh-rule);
+  border-radius: 8px;
+  padding: 0.5rem 0.7rem;
+  background: var(--mh-paper);
+}
+
+.dashboard-custom-filter input[type="date"]:focus-visible {
+  outline: 2px solid var(--mh-olive-deep);
+  outline-offset: 1px;
+}
+
+/* ---------- Stats ---------- */
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.dashboard-stat {
+  background: var(--mh-paper-raised);
+  border: 1px solid var(--mh-rule);
+  border-radius: 16px;
+  padding: 1.25rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  box-shadow: 0 10px 28px rgba(43, 42, 30, 0.05);
+}
+
+.dashboard-stat span {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--mh-olive-deep);
+}
+
+.dashboard-stat strong {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.7rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.dashboard-stat small {
+  font-size: 0.75rem;
+  color: var(--mh-ink-faint);
+}
+
+/* ---------- Grid: top items + recent bills ---------- */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.dashboard-card {
+  background: var(--mh-paper-raised);
+  border: 1px solid var(--mh-rule);
+  border-radius: 16px;
+  padding: 1.4rem 1.5rem;
+  box-shadow: 0 10px 28px rgba(43, 42, 30, 0.05);
+  min-width: 0;
+}
+
+.dashboard-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 1.1rem;
+}
+
+.dashboard-card-header h2 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  font-size: 1.1rem;
+  margin: 0 0 0.2rem;
+}
+
+.dashboard-card-header span {
+  font-size: 0.78rem;
+  color: var(--mh-ink-faint);
+}
+
+.dashboard-empty {
+  color: var(--mh-ink-soft);
+  font-size: 0.85rem;
+  padding: 1.5rem 0;
+  text-align: center;
+  margin: 0;
+}
+
+/* Top items */
+.top-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.top-item {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--mh-rule);
+}
+
+.top-item:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.top-item-rank {
+  width: 1.6rem;
+  height: 1.6rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--mh-olive-pale);
+  color: var(--mh-olive-deep);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.top-item-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.top-item-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.top-item-info small {
+  font-size: 0.75rem;
+  color: var(--mh-ink-faint);
+}
+
+.top-item > strong {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1rem;
+  color: var(--mh-olive-deep);
+  flex-shrink: 0;
+}
+
+/* Recent bills */
+.recent-bills {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.recent-bill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--mh-rule);
+}
+
+.recent-bill:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.recent-bill > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.recent-bill strong {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.recent-bill small {
+  font-size: 0.75rem;
+  color: var(--mh-ink-faint);
+}
+
+.recent-bill > strong {
+  font-family: 'Fraunces', Georgia, serif;
+  color: var(--mh-olive-deep);
+  flex-shrink: 0;
+}
+
+/* ---------- Bill history table ---------- */
+.dashboard-bill-history {
+  padding: 1.4rem 1.5rem 0.5rem;
+}
+
+.bill-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--mh-rule);
+  border-radius: 12px;
+}
+
+.bill-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  min-width: 560px;
+}
+
+.bill-table thead th {
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--mh-olive-deep);
+  background: var(--mh-olive-pale);
+  padding: 0.85rem 1.1rem;
+  white-space: nowrap;
+}
+
+.bill-table tbody td {
+  padding: 0.8rem 1.1rem;
+  border-top: 1px solid var(--mh-rule);
+  vertical-align: middle;
+}
+
+.bill-table tbody tr:hover {
+  background: rgba(102, 121, 62, 0.05);
+}
+
+.bill-date {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.bill-date small {
+  color: var(--mh-ink-faint);
+  font-size: 0.75rem;
+}
+
+.bill-table td:nth-child(4) strong {
+  font-family: 'Fraunces', Georgia, serif;
+  color: var(--mh-olive-deep);
+}
+
+.bill-view-btn {
+  border: 1.4px solid var(--mh-olive);
+  background: var(--mh-paper-raised);
+  color: var(--mh-olive-deep);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.78rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.bill-view-btn:hover {
+  background: var(--mh-olive);
+  color: var(--mh-paper-raised);
+}
+
+.bill-view-btn:focus-visible {
+  outline: 2px solid var(--mh-olive-deep);
+  outline-offset: 2px;
+}
+
+/* ---------- Receipt modal ---------- */
+.receipt-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(43, 42, 30, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  z-index: 100;
+}
+
+.receipt-modal {
+  background: var(--mh-paper-raised);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 420px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(43, 42, 30, 0.25);
+}
+
+.receipt-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.1rem 1.4rem;
+  border-bottom: 1px solid var(--mh-rule);
+  flex-shrink: 0;
+}
+
+.receipt-modal-header h2 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.receipt-modal-header button {
+  border: none;
+  background: none;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--mh-ink-soft);
+  cursor: pointer;
+  padding: 0.2rem;
+}
+
+.receipt-modal-header button:hover {
+  color: var(--mh-ink);
+}
+
+.receipt-preview {
+  padding: 1.4rem;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.receipt-modal-actions {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1.1rem 1.4rem;
+  border-top: 1px solid var(--mh-rule);
+  flex-shrink: 0;
+}
+
+.receipt-modal-actions button {
+  flex: 1;
+  border: none;
+  background: var(--mh-olive);
+  color: var(--mh-paper-raised);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.7rem 1rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.receipt-modal-actions button:hover {
+  background: var(--mh-olive-deep);
+}
+
+.receipt-modal-actions button.secondary {
+  background: var(--mh-paper);
+  color: var(--mh-ink-soft);
+  border: 1.4px solid var(--mh-rule);
+}
+
+.receipt-modal-actions button.secondary:hover {
+  background: var(--mh-olive-pale);
+  color: var(--mh-olive-deep);
+}
+
+.receipt-modal-actions button:focus-visible {
+  outline: 2px solid var(--mh-olive-deep);
+  outline-offset: 2px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 780px) {
+  .dashboard-page {
+    padding: 1.75rem 1.25rem 3rem;
+  }
+
+  .dashboard-header h1 {
+    font-size: 1.55rem;
+  }
+
+  .dashboard-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-card,
+  .dashboard-bill-history {
+    padding: 1.15rem 1.15rem 0.4rem;
+  }
+
+  .dashboard-card:not(.dashboard-bill-history) {
+    padding: 1.15rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dashboard-refresh {
+    width: 100%;
+    text-align: center;
+  }
+
+  .dashboard-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.25rem;
+  }
+
+  .dashboard-filter {
+    flex-shrink: 0;
+  }
+
+  .dashboard-custom-filter {
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .recent-bill,
+  .top-item {
+    gap: 0.6rem;
+  }
+
+  .receipt-modal-actions {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-refresh,
+  .dashboard-filter,
+  .bill-view-btn,
+  .bill-table tbody tr,
+  .receipt-modal-actions button {
+    transition: none;
+  }
+}

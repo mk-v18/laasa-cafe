@@ -1,0 +1,393 @@
+:root {
+  --mh-olive: #66793e;
+  --mh-olive-deep: #46552b;
+  --mh-olive-pale: #e7ebd6;
+  --mh-paper: #faf6ec;
+  --mh-paper-raised: #fffdf7;
+  --mh-ink: #2b2a1e;
+  --mh-ink-soft: rgba(43, 42, 30, 0.62);
+  --mh-ink-faint: rgba(43, 42, 30, 0.4);
+  --mh-rule: rgba(43, 42, 30, 0.13);
+  --mh-veg: #3f7d3a;
+  --mh-nonveg: #a6392b;
+}
+
+.product-management * {
+  box-sizing: border-box;
+}
+
+.product-management {
+  font-family: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  background: var(--mh-paper);
+  color: var(--mh-ink);
+  width: 100%;
+  min-height: 100vh;
+  padding: 2.5rem 2rem 4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Background stays full-bleed; content itself stays a readable width */
+.product-header,
+.product-management > .alert,
+.loading,
+.empty-state,
+.product-table-container {
+  width: 100%;
+  max-width: 1100px;
+}
+
+/* ---------- Header ---------- */
+.product-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.75rem;
+  flex-wrap: wrap;
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--mh-olive-deep);
+  margin: 0 0 0.35rem;
+}
+
+.product-header h1 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  font-size: 1.9rem;
+  margin: 0 0 0.35rem;
+  line-height: 1.15;
+}
+
+.subtitle {
+  font-size: 0.9rem;
+  color: var(--mh-ink-soft);
+  margin: 0;
+}
+
+.add-product-button {
+  border: none;
+  background: var(--mh-olive);
+  color: var(--mh-paper-raised);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.88rem;
+  padding: 0.7rem 1.25rem;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 150ms ease;
+}
+
+.add-product-button:hover {
+  background: var(--mh-olive-deep);
+}
+
+.add-product-button:focus-visible {
+  outline: 2px solid var(--mh-olive-deep);
+  outline-offset: 2px;
+}
+
+/* ---------- Alert ---------- */
+.alert {
+  border-radius: 10px;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 1.25rem;
+  border: 1px solid transparent;
+}
+
+.alert.error {
+  background: #f7e8e5;
+  border-color: rgba(166, 57, 43, 0.25);
+  color: var(--mh-nonveg);
+}
+
+/* ---------- Loading ---------- */
+.loading {
+  padding: 4rem 1rem;
+  text-align: center;
+  color: var(--mh-ink-soft);
+  font-size: 0.95rem;
+}
+
+/* ---------- Empty state ---------- */
+.empty-state {
+  background: var(--mh-paper-raised);
+  border: 1px dashed var(--mh-rule);
+  border-radius: 16px;
+  padding: 3.5rem 1.5rem;
+  text-align: center;
+}
+
+.empty-state h2 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  font-size: 1.3rem;
+  margin: 0 0 0.5rem;
+}
+
+.empty-state p {
+  color: var(--mh-ink-soft);
+  font-size: 0.9rem;
+  margin: 0 0 1.5rem;
+}
+
+.empty-state .add-product-button {
+  margin: 0 auto;
+}
+
+/* ---------- Table ---------- */
+.product-table-container {
+  background: var(--mh-paper-raised);
+  border: 1px solid var(--mh-rule);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(43, 42, 30, 0.05);
+}
+
+.product-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.product-table thead th {
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--mh-olive-deep);
+  background: var(--mh-olive-pale);
+  padding: 0.85rem 1.25rem;
+  white-space: nowrap;
+}
+
+.product-table tbody td {
+  padding: 0.85rem 1.25rem;
+  border-top: 1px solid var(--mh-rule);
+  vertical-align: middle;
+}
+
+.product-table tbody tr {
+  transition: background 120ms ease;
+}
+
+.product-table tbody tr:hover {
+  background: rgba(102, 121, 62, 0.05);
+}
+
+.product-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.product-image {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--mh-olive-pale);
+  flex-shrink: 0;
+}
+
+.product-info strong {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.product-table td:nth-child(3) {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+}
+
+/* Status pill */
+.status {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+}
+
+.status.available {
+  background: var(--mh-olive-pale);
+  color: var(--mh-olive-deep);
+}
+
+.status.unavailable {
+  background: rgba(166, 57, 43, 0.1);
+  color: var(--mh-nonveg);
+}
+
+/* Actions */
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.edit-button,
+.delete-button {
+  border: 1.4px solid var(--mh-rule);
+  background: var(--mh-paper-raised);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.78rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.edit-button {
+  color: var(--mh-olive-deep);
+  border-color: var(--mh-olive);
+}
+
+.edit-button:hover {
+  background: var(--mh-olive);
+  color: var(--mh-paper-raised);
+}
+
+.delete-button {
+  color: var(--mh-nonveg);
+  border-color: rgba(166, 57, 43, 0.4);
+}
+
+.delete-button:hover {
+  background: var(--mh-nonveg);
+  color: var(--mh-paper-raised);
+  border-color: var(--mh-nonveg);
+}
+
+.edit-button:focus-visible,
+.delete-button:focus-visible,
+.add-product-button:focus-visible {
+  outline: 2px solid var(--mh-olive-deep);
+  outline-offset: 2px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 780px) {
+  .product-management {
+    padding: 1.75rem 1.25rem 3rem;
+  }
+
+  .product-header h1 {
+    font-size: 1.55rem;
+  }
+}
+
+/* Below 680px, turn each row into a labeled stacked card instead of
+   relying on horizontal scrolling — more reliable and easier to read. */
+@media (max-width: 680px) {
+  .product-table-container {
+    border-radius: 14px;
+    box-shadow: none;
+    border: none;
+    background: transparent;
+    overflow: visible;
+  }
+
+  .product-table,
+  .product-table thead,
+  .product-table tbody,
+  .product-table tr,
+  .product-table td,
+  .product-table th {
+    display: block;
+    width: 100%;
+  }
+
+  .product-table thead {
+    display: none;
+  }
+
+  .product-table tbody tr {
+    background: var(--mh-paper-raised);
+    border: 1px solid var(--mh-rule);
+    border-radius: 14px;
+    padding: 0.95rem 1.1rem 1.05rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .product-table tbody tr:hover {
+    background: var(--mh-paper-raised);
+  }
+
+  .product-table td {
+    border-top: none;
+    padding: 0.4rem 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .product-table td:not(:first-child) {
+    border-top: 1px dashed var(--mh-rule);
+  }
+
+  .product-table td:nth-child(1) {
+    justify-content: flex-start;
+    padding-bottom: 0.6rem;
+  }
+
+  .product-table td:nth-child(2)::before,
+  .product-table td:nth-child(3)::before,
+  .product-table td:nth-child(4)::before,
+  .product-table td:nth-child(5)::before {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--mh-ink-faint);
+    flex-shrink: 0;
+  }
+
+  .product-table td:nth-child(2)::before { content: "Category"; }
+  .product-table td:nth-child(3)::before { content: "Price"; }
+  .product-table td:nth-child(4)::before { content: "Status"; }
+  .product-table td:nth-child(5)::before { content: "Actions"; }
+
+  .product-table td:nth-child(3) {
+    font-size: 0.95rem;
+  }
+
+  .actions {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 480px) {
+  .product-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .add-product-button {
+    width: 100%;
+    text-align: center;
+  }
+
+  .empty-state {
+    padding: 2.5rem 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-table tbody tr,
+  .add-product-button,
+  .edit-button,
+  .delete-button {
+    transition: none;
+  }
+}
