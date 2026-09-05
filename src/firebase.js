@@ -2,12 +2,12 @@ import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAcVj-0lbIjw0VP-Tn8AfUCpWN9j6HySAQ",
-  authDomain: "laasa-cafe.firebaseapp.com",
-  projectId: "laasa-cafe",
-  storageBucket: "laasa-cafe.firebasestorage.app",
-  messagingSenderId: "934817591795",
-  appId: "1:934817591795:web:bfdeb7e97b75e7c200e286"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
 const app = initializeApp(firebaseConfig);
