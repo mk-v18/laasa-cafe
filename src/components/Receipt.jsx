@@ -11,7 +11,7 @@ function Receipt({ bill }) {
     <div className="print-receipt">
       <div className="receipt">
         <div className="receipt-header">
-          <h1>LASSA CAFE</h1>
+          <h1>LAASA CAFE</h1>
           <p>Cheeryal, Hyderabad</p>
           <p>Food & Beverages</p>
         </div>
