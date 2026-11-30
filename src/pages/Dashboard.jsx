@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { auth } from "../firebase";
 import { getBills } from "../services/api";
+import { createPortal } from "react-dom";
 import Receipt from "../components/Receipt";
 import "./Dashboard.css";
 
@@ -640,7 +641,7 @@ function Dashboard() {
                             setSelectedBill(bill)
                           }
                         >
-                          View / Print
+                          View
                         </button>
 
                       </td>
@@ -662,7 +663,7 @@ function Dashboard() {
 
       {/* RECEIPT MODAL */}
 
-      {selectedBill && (
+      {selectedBill && createPortal(
 
         <div
           className="receipt-modal-overlay"
@@ -703,7 +704,7 @@ function Dashboard() {
               <button
                 onClick={() => window.print()}
               >
-                🖨 Print Bill
+                Print Bill
               </button>
 
               <button
@@ -719,8 +720,8 @@ function Dashboard() {
 
           </div>
 
-        </div>
-
+        </div>,
+        document.body
       )}
 
     </div>

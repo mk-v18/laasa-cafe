@@ -207,10 +207,6 @@ function EditProduct() {
         token
       );
 
-      console.log(
-        "Product updated:",
-        data
-      );
 
       setSuccess(
         "Product updated successfully!"

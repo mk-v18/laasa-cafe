@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { auth } from "../firebase";
 import { getItems, getCategories, createBill } from "../services/api";
 import Receipt from "../components/Receipt"; // adjust this path if Receipt.jsx lives elsewhere
@@ -64,9 +64,52 @@ function VegMark({ veg }) {
   )
 }
 
+// One menu card. memo() means only the card whose quantity changed re-renders
+// (not the whole menu) when you add items or type in the search box.
+const MenuCard = memo(function MenuCard({ item, qty, onChange }) {
+  const veg = isVeg(item.name)
+
+  return (
+    <div className={`mh-card ${!item.available ? 'mh-card--unavailable' : ''}`}>
+      <VegMark veg={veg} />
+
+      <div className="mh-card-body">
+        <span className="mh-card-name">{item.name}</span>
+        {!item.available && <span className="mh-card-oos">Out of Stock</span>}
+        {item.quantity && <span className="mh-card-qty">{item.quantity}</span>}
+
+        <div className="mh-card-footer">
+          <span className="mh-card-price">₹{item.price}</span>
+
+          {item.available ? (
+            qty === 0 ? (
+              <button className="mh-add-btn" onClick={() => onChange(item.id, 1)}>
+                Add
+              </button>
+            ) : (
+              <div className="mh-stepper">
+                <button aria-label="Decrease quantity" onClick={() => onChange(item.id, -1)}>
+                  &minus;
+                </button>
+                <span>{qty}</span>
+                <button aria-label="Increase quantity" onClick={() => onChange(item.id, 1)}>
+                  +
+                </button>
+              </div>
+            )
+          ) : (
+            <button className="mh-add-btn" disabled>
+              Add
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+})
+
 export default function MenuHome() {
   const [cart, setCart] = useState({})
-  const [cartOpen, setCartOpen] = useState(false)
   const [categories, setCategories] = useState([]);
   const [items, setItems] = useState([]);
   const [printing, setPrinting] = useState(false);
@@ -74,6 +117,7 @@ export default function MenuHome() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
 
   const flatItems = useMemo(
     () =>
@@ -87,16 +131,60 @@ export default function MenuHome() {
     [categories]
   );
 
+  // Search index: built once per menu load, so every keystroke is just a
+  // fast lookup (no re-processing of the items).
+  const searchIndex = useMemo(
+    () =>
+      categories.flatMap((cat) =>
+        cat.items.map((item) => ({
+          id: item.id,
+          text: `${item.name} ${cat.name} ${item.price}`.toLowerCase(),
+        }))
+      ),
+    [categories]
+  )
+
+  // Matching item ids, updated instantly on every keystroke.
+  // All typed words must match (any order), e.g. "veg burg".
+  const matchedIds = useMemo(() => {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+    if (words.length === 0) return null
+    return new Set(
+      searchIndex
+        .filter((entry) => words.every((w) => entry.text.includes(w)))
+        .map((entry) => entry.id)
+    )
+  }, [searchIndex, query])
+
+  const visibleCategories = useMemo(
+    () =>
+      categories
+        .map((cat) => ({
+          ...cat,
+          items: matchedIds ? cat.items.filter((item) => matchedIds.has(item.id)) : cat.items,
+        }))
+        .filter((cat) => cat.items.length > 0),
+    [categories, matchedIds]
+  )
+
   const cartItems = useMemo(() => flatItems.filter((item) => cart[item.id] > 0), [flatItems, cart])
 
   const cartCount = Object.values(cart).reduce((sum, qty) => sum + qty, 0)
   const cartTotal = flatItems.reduce((sum, item) => sum + (cart[item.id] || 0) * item.price, 0)
 
-  const updateQty = (id, delta) => {
+  // Keep the last non-empty cart so the panel doesn't go blank while it slides closed
+  const liveCart = { cartItems, cart, cartCount, cartTotal }
+  const lastCartRef = useRef(liveCart)
+  if (cartCount > 0) lastCartRef.current = liveCart
+  const view = cartCount > 0 ? liveCart : lastCartRef.current
+
+  // Stable function identity so memoized cards don't re-render needlessly.
+  // Quantity is capped at 99 (the server enforces the same limit).
+  const updateQty = useCallback((id, delta) => {
     setCart((prev) => {
       const next = { ...prev }
       const current = next[id] || 0
-      const updated = Math.max(0, current + delta)
+      const updated = Math.min(99, Math.max(0, current + delta))
       if (updated === 0) {
         delete next[id]
       } else {
@@ -104,7 +192,7 @@ export default function MenuHome() {
       }
       return next
     })
-  }
+  }, [])
 
   const removeItem = (id) => {
     setCart((prev) => {
@@ -219,7 +307,6 @@ export default function MenuHome() {
         token
       );
 
-      console.log("Bill created:", response);
 
       // FIX: guard against a slightly different response shape
       // (some endpoints return the bill at the top level instead of
@@ -229,9 +316,6 @@ export default function MenuHome() {
       // Store generated bill (triggers auto-print via useEffect above,
       // so we don't also call window.print() here — that would double-print)
       setBill(billData);
-
-      // Close cart
-      setCartOpen(false);
 
       // Clear cart
       setCart({});
@@ -271,12 +355,41 @@ export default function MenuHome() {
 
   return (
     <div className="mh-page">
-      <div className="mh-page-head">
-        <h1>Menu Items</h1>
+      <div className="mh-body">
+      <div className="mh-content">
+      <div className="mh-page-head" style={{ display: "block", textAlign: "left" }}>
+        <h1 style={{ textAlign: "left" }}>Menu Items</h1>
+
+        <div
+          className="mh-search"
+          style={{ width: "100%", maxWidth: "720px", margin: "1.1rem auto 0 0" }}
+        >
+          <svg className="mh-search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6">
+            <circle cx="9" cy="9" r="5.5" />
+            <path d="M13.2 13.2L17 17" strokeLinecap="round" />
+          </svg>
+          <input
+            type="search"
+            className="mh-search-input"
+            placeholder="Search items or categories..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label="Search menu"
+          />
+          {query && (
+            <button className="mh-search-clear" aria-label="Clear search" onClick={() => setQuery("")}>
+              &times;
+            </button>
+          )}
+        </div>
       </div>
 
       <main className={`mh-main ${cartCount > 0 ? 'mh-main--with-cart' : ''}`}>
-        {categories.filter((cat) => cat.items.length > 0).map((cat) => (
+        {matchedIds && visibleCategories.length === 0 && (
+          <p className="mh-no-results">No items found for &ldquo;{query}&rdquo;</p>
+        )}
+
+        {visibleCategories.map((cat) => (
           <section key={cat.id} className="mh-section">
             <div className="mh-section-head">
               <span className="mh-section-icon">{ICONS[cat.icon] || ICONS.restaurant}</span>
@@ -285,148 +398,86 @@ export default function MenuHome() {
             </div>
 
             <div className="mh-grid">
-              {cat.items.map((item) => {
-                const qty = cart[item.id] || 0
-                const veg = isVeg(item.name)
-                return (
-                  <div key={item.id} className={`mh-card ${!item.available ? 'mh-card--unavailable' : ''}`}>
-                    <div className={`mh-card-media mh-card-media--${cat.id}`}>
-                      {item.imageUrl ? (
-                        <img
-                          src={item.imageUrl}
-                          alt={item.name}
-                          className="mh-product-image"
-                        />
-                      ) : (
-                        <span className="mh-card-media-icon">
-                          {ICONS[cat.icon] || ICONS.restaurant}
-                        </span>
-                      )}
-                      <VegMark veg={veg} />
-                      {!item.available && <span className="mh-card-oos">Out of Stock</span>}
-                    </div>
-
-                    <div className="mh-card-body">
-                      <span className="mh-card-name">{item.name}</span>
-                      {item.quantity && <span className="mh-card-qty">{item.quantity}</span>}
-
-                      <div className="mh-card-footer">
-                        <span className="mh-card-price">₹{item.price}</span>
-
-                        {item.available ? (
-                          qty === 0 ? (
-                            <button className="mh-add-btn" onClick={() => updateQty(item.id, 1)}>
-                              Add
-                            </button>
-                          ) : (
-                            <div className="mh-stepper">
-                              <button aria-label="Decrease quantity" onClick={() => updateQty(item.id, -1)}>
-                                &minus;
-                              </button>
-                              <span>{qty}</span>
-                              <button aria-label="Increase quantity" onClick={() => updateQty(item.id, 1)}>
-                                +
-                              </button>
-                            </div>
-                          )
-                        ) : (
-                          <button className="mh-add-btn" disabled>
-                            Add
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                )
-              })}
+              {cat.items.map((item) => (
+                <MenuCard
+                  key={item.id}
+                  item={item}
+                  qty={cart[item.id] || 0}
+                  onChange={updateQty}
+                />
+              ))}
             </div>
           </section>
         ))}
       </main>
 
-      {cartCount > 0 && (
-        <div className="mh-cart-bar">
-          <div className="mh-cart-bar-inner">
-            <span className="mh-cart-bar-count">{cartCount} item{cartCount > 1 ? 's' : ''} added</span>
-            <span className="mh-cart-bar-total">₹{cartTotal}</span>
-            <button className="mh-cart-bar-btn" onClick={() => setCartOpen(true)}>
-              View Cart
+      </div>
+
+      {/* Cart panel: opens automatically on the right as soon as an item is added */}
+      <div className={`mh-cart-wrap ${cartCount > 0 ? 'mh-cart-wrap--open' : ''}`} aria-hidden={cartCount === 0}>
+        <aside className="mh-cart-panel">
+          <div className="mh-cart-drawer-head">
+            <h2>Your Cart <span className="mh-cart-count">({view.cartCount})</span></h2>
+            <button className="mh-cart-clear" onClick={() => setCart({})}>
+              Clear
             </button>
           </div>
-        </div>
-      )}
 
-      {cartOpen && (
-        <div className="mh-cart-overlay" onClick={() => setCartOpen(false)}>
-          <div className="mh-cart-drawer" onClick={(e) => e.stopPropagation()}>
-            <div className="mh-cart-drawer-head">
-              <h2>Your Cart</h2>
-              <button className="mh-cart-close" aria-label="Close cart" onClick={() => setCartOpen(false)}>
-                &times;
-              </button>
-            </div>
-
-            {cartItems.length === 0 ? (
-              <p className="mh-cart-empty">Your cart is empty.</p>
-            ) : (
-              <>
-                <div className="mh-cart-items">
-                  {cartItems.map((item) => {
-                    const qty = cart[item.id]
-                    return (
-                      <div key={item.id} className="mh-cart-row">
-                        <button
-                          className="mh-cart-row-remove"
-                          aria-label={`Remove ${item.name}`}
-                          onClick={() => removeItem(item.id)}
-                        >
-                          &times;
-                        </button>
-
-                        <div className="mh-cart-row-top">
-                          <div className="mh-cart-row-icon">{ICONS[item.categoryIcon]}</div>
-                          <div className="mh-cart-row-info">
-                            <span className="mh-cart-row-name">{item.name}</span>
-                            <span className="mh-cart-row-price">₹{item.price} each</span>
-                          </div>
-                        </div>
-
-                        <div className="mh-cart-row-bottom">
-                          <div className="mh-stepper mh-stepper--drawer">
-                            <button aria-label="Decrease quantity" onClick={() => updateQty(item.id, -1)}>
-                              &minus;
-                            </button>
-                            <span className="mh-qty-value">{qty}</span>
-                            <button aria-label="Increase quantity" onClick={() => updateQty(item.id, 1)}>
-                              +
-                            </button>
-                          </div>
-
-                          <span className="mh-cart-row-total">₹{item.price * qty}</span>
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-
-                <div className="mh-cart-drawer-foot">
-                  <div className="mh-cart-drawer-total-row">
-                    <span>Total</span>
-                    <span className="mh-cart-drawer-total">₹{cartTotal}</span>
-                  </div>
+          <div className="mh-cart-items">
+            {view.cartItems.map((item) => {
+              const qty = view.cart[item.id]
+              return (
+                <div key={item.id} className="mh-cart-row">
                   <button
-                    className="mh-print-btn"
-                    onClick={handlePrintBill}
-                    disabled={printing}
+                    className="mh-cart-row-remove"
+                    aria-label={`Remove ${item.name}`}
+                    onClick={() => removeItem(item.id)}
                   >
-                    {printing ? "Preparing Bill..." : "Print Bill"}
+                    &times;
                   </button>
+
+                  <div className="mh-cart-row-top">
+                    <div className="mh-cart-row-icon">{ICONS[item.categoryIcon]}</div>
+                    <div className="mh-cart-row-info">
+                      <span className="mh-cart-row-name">{item.name}</span>
+                      <span className="mh-cart-row-price">₹{item.price} each</span>
+                    </div>
+                  </div>
+
+                  <div className="mh-cart-row-bottom">
+                    <div className="mh-stepper mh-stepper--drawer">
+                      <button aria-label="Decrease quantity" onClick={() => updateQty(item.id, -1)}>
+                        &minus;
+                      </button>
+                      <span className="mh-qty-value">{qty}</span>
+                      <button aria-label="Increase quantity" onClick={() => updateQty(item.id, 1)}>
+                        +
+                      </button>
+                    </div>
+
+                    <span className="mh-cart-row-total">₹{item.price * qty}</span>
+                  </div>
                 </div>
-              </>
-            )}
+              )
+            })}
           </div>
-        </div>
-      )}
+
+          <div className="mh-cart-drawer-foot">
+            <div className="mh-cart-drawer-total-row">
+              <span>Total</span>
+              <span className="mh-cart-drawer-total">₹{view.cartTotal}</span>
+            </div>
+            <button
+              className="mh-print-btn"
+              onClick={handlePrintBill}
+              disabled={printing}
+            >
+              {printing ? "Preparing Bill..." : "Print Bill"}
+            </button>
+          </div>
+        </aside>
+      </div>
+      </div>
 
       {/* PRINT ONLY: renders once `bill` is set by handlePrintBill, then
           auto-prints via the useEffect above and clears itself on afterprint */}

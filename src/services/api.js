@@ -3,13 +3,14 @@
 const API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api`;
 
 
-export const createItem = async (formData, token) => {
+export const createItem = async (itemData, token) => {
   const response = await fetch(`${API_URL}/items`, {
     method: "POST",
     headers: {
+      "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
-    body: formData,
+    body: JSON.stringify(itemData),
   });
 
   const data = await response.json();

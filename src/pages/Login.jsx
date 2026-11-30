@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { auth } from "../firebase";
 import "./Login.css";
 
@@ -52,6 +52,10 @@ function Login() {
       navigate(redirectTo, { replace: true });
     } catch (err) {
       console.error(err);
+
+      // Don't leave a non-admin (or half-verified) account signed in
+      await signOut(auth).catch(() => {});
+
       setError("Login failed. Check your email and password and try again.");
     } finally {
       setLoading(false);

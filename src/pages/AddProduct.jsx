@@ -12,8 +12,6 @@ function AddProduct() {
   });
 
   const [categories, setCategories] = useState([]);
-  const [image, setImage] = useState(null);
-  const [preview, setPreview] = useState("");
 
   const [loadingCategories, setLoadingCategories] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -59,33 +57,6 @@ function AddProduct() {
     }));
   };
 
-  const handleImageChange = (e) => {
-    const file = e.target.files?.[0];
-
-    if (!file) {
-      return;
-    }
-
-    // Validate type
-    if (!file.type.startsWith("image/")) {
-      setError("Please select a valid image.");
-      return;
-    }
-
-    // Validate size - 5 MB
-    if (file.size > 5 * 1024 * 1024) {
-      setError("Image size must be less than 5 MB.");
-      return;
-    }
-
-    setError("");
-    setImage(file);
-
-    // Preview
-    const imageUrl = URL.createObjectURL(file);
-    setPreview(imageUrl);
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -107,11 +78,6 @@ function AddProduct() {
       return;
     }
 
-    if (!image) {
-      setError("Please select a product image.");
-      return;
-    }
-
     try {
       setSaving(true);
 
@@ -124,18 +90,16 @@ function AddProduct() {
       // Get fresh Firebase ID token
       const token = await user.getIdToken();
 
-      // FormData for image upload
-      const formData = new FormData();
+      const data = await createItem(
+        {
+          name: form.name.trim(),
+          price: form.price,
+          categoryId: form.categoryId,
+          available: form.available,
+        },
+        token
+      );
 
-      formData.append("name", form.name.trim());
-      formData.append("price", form.price);
-      formData.append("categoryId", form.categoryId);
-      formData.append("available", form.available);
-      formData.append("image", image);
-
-      const data = await createItem(formData, token);
-
-      console.log("Product created:", data);
 
       setSuccess("Product added successfully!");
 
@@ -147,11 +111,6 @@ function AddProduct() {
         available: true,
       });
 
-      setImage(null);
-      setPreview("");
-
-      // Reset file input
-      document.getElementById("product-image").value = "";
     } catch (error) {
       console.error(error);
       setError(error.message);
@@ -255,52 +214,6 @@ function AddProduct() {
                 </option>
               ))}
             </select>
-          </div>
-
-          {/* Image */}
-          <div className="form-group">
-            <label>
-              Product Image
-            </label>
-
-            <label
-              htmlFor="product-image"
-              className="image-upload"
-            >
-              {preview ? (
-                <img
-                  src={preview}
-                  alt="Product preview"
-                  className="image-preview"
-                />
-              ) : (
-                <div className="upload-placeholder">
-                  <span className="upload-icon">＋</span>
-
-                  <strong>
-                    Choose Product Image
-                  </strong>
-
-                  <small>
-                    JPG, PNG or WEBP · Maximum 5 MB
-                  </small>
-                </div>
-              )}
-            </label>
-
-            <input
-              id="product-image"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={handleImageChange}
-              hidden
-            />
-
-            {image && (
-              <p className="selected-file">
-                {image.name}
-              </p>
-            )}
           </div>
 
           {/* Availability */}

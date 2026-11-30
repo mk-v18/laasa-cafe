@@ -30,6 +30,7 @@
 
 /* Background stays full-bleed; content itself stays a readable width */
 .product-header,
+.pm-search-row,
 .product-management > .alert,
 .loading,
 .empty-state,
@@ -50,7 +51,7 @@
 
 .eyebrow {
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.06em;
   color: var(--mh-olive-deep);
   margin: 0 0 0.35rem;
@@ -75,7 +76,7 @@
   background: var(--mh-olive);
   color: var(--mh-paper-raised);
   font-family: inherit;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.88rem;
   padding: 0.7rem 1.25rem;
   border-radius: 10px;
@@ -92,6 +93,82 @@
 .add-product-button:focus-visible {
   outline: 2px solid var(--mh-olive-deep);
   outline-offset: 2px;
+}
+
+/* ---------- Search ---------- */
+.pm-search-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.1rem;
+}
+
+.pm-search {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+  max-width: 720px;
+}
+
+.pm-search-icon {
+  position: absolute;
+  left: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: var(--mh-ink-faint);
+  pointer-events: none;
+}
+
+.pm-search-input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.92rem;
+  color: var(--mh-ink);
+  background: var(--mh-paper-raised);
+  border: 1.4px solid var(--mh-rule);
+  border-radius: 10px;
+  padding: 0.7rem 2.4rem 0.7rem 2.6rem;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.pm-search-input:focus {
+  border-color: var(--mh-olive);
+  box-shadow: 0 0 0 3px var(--mh-olive-pale);
+}
+
+.pm-search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.pm-search-clear {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  border: none;
+  background: transparent;
+  color: var(--mh-ink-soft);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.pm-search-clear:hover {
+  background: var(--mh-olive-pale);
+  color: var(--mh-olive-deep);
+}
+
+.pm-search-count {
+  font-size: 0.8rem;
+  color: var(--mh-ink-faint);
+  white-space: nowrap;
 }
 
 /* ---------- Alert ---------- */
@@ -162,7 +239,7 @@
 .product-table thead th {
   text-align: left;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--mh-olive-deep);
   background: var(--mh-olive-pale);
@@ -213,7 +290,7 @@
 .status {
   display: inline-block;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 600;
   padding: 0.3rem 0.7rem;
   border-radius: 999px;
 }
@@ -239,7 +316,7 @@
   border: 1.4px solid var(--mh-rule);
   background: var(--mh-paper-raised);
   font-family: inherit;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.78rem;
   padding: 0.4rem 0.85rem;
   border-radius: 8px;
@@ -346,7 +423,7 @@
   .product-table td:nth-child(4)::before,
   .product-table td:nth-child(5)::before {
     font-size: 0.7rem;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.03em;
     text-transform: uppercase;
     color: var(--mh-ink-faint);

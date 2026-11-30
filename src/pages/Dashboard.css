@@ -56,7 +56,7 @@
 
 .dashboard-eyebrow {
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.06em;
   color: var(--mh-olive-deep);
   margin: 0 0 0.35rem;
@@ -81,7 +81,7 @@
   background: var(--mh-paper-raised);
   color: var(--mh-olive-deep);
   font-family: inherit;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.85rem;
   padding: 0.65rem 1.15rem;
   border-radius: 10px;
@@ -126,7 +126,7 @@
   background: var(--mh-paper-raised);
   color: var(--mh-ink-soft);
   font-family: inherit;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.82rem;
   padding: 0.55rem 1.05rem;
   border-radius: 999px;
@@ -170,7 +170,7 @@
 
 .dashboard-custom-filter label {
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--mh-olive-deep);
 }
 
@@ -210,7 +210,7 @@
 
 .dashboard-stat span {
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--mh-olive-deep);
 }
 
@@ -298,7 +298,7 @@
   background: var(--mh-olive-pale);
   color: var(--mh-olive-deep);
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -362,7 +362,7 @@
 
 .recent-bill strong {
   font-size: 0.88rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .recent-bill small {
@@ -399,7 +399,7 @@
 .bill-table thead th {
   text-align: left;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--mh-olive-deep);
   background: var(--mh-olive-pale);
@@ -438,7 +438,7 @@
   background: var(--mh-paper-raised);
   color: var(--mh-olive-deep);
   font-family: inherit;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.78rem;
   padding: 0.45rem 0.9rem;
   border-radius: 8px;
@@ -461,6 +461,8 @@
 .receipt-modal-overlay {
   position: fixed;
   inset: 0;
+  width: 100vw;
+  height: 100vh;
   background: rgba(43, 42, 30, 0.45);
   display: flex;
   align-items: center;
@@ -515,6 +517,31 @@
   padding: 1.4rem;
   overflow-y: auto;
   flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background: var(--mh-paper);
+}
+
+/* Receipt.css hides .print-receipt on screen (it's print-only elsewhere);
+   inside this preview it must be visible. */
+.receipt-preview .print-receipt {
+  display: block;
+}
+
+.receipt-preview .print-receipt {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+/* Fit the receipt to the modal on narrow screens (it is 80mm wide on paper) */
+.receipt-preview .receipt {
+  width: 100%;
+  max-width: 80mm;
+  border: 1px solid var(--mh-rule);
+  border-radius: 6px;
+  box-shadow: 0 2px 10px rgba(43, 42, 30, 0.08);
 }
 
 .receipt-modal-actions {
@@ -531,7 +558,7 @@
   background: var(--mh-olive);
   color: var(--mh-paper-raised);
   font-family: inherit;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.85rem;
   padding: 0.7rem 1rem;
   border-radius: 10px;
@@ -557,6 +584,37 @@
 .receipt-modal-actions button:focus-visible {
   outline: 2px solid var(--mh-olive-deep);
   outline-offset: 2px;
+}
+
+/* Printing from the modal: let the whole receipt flow (no clipping) */
+@media print {
+  .receipt-modal-overlay,
+  .receipt-modal,
+  .receipt-preview {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .receipt-preview .print-receipt {
+    display: block;
+    width: 80mm;
+  }
+
+  .receipt-preview .receipt {
+    width: 80mm;
+    max-width: 80mm;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
 }
 
 /* ---------- Responsive ---------- */
@@ -623,6 +681,29 @@
 
   .receipt-modal-actions {
     flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .receipt-modal-overlay {
+    padding: 0.75rem;
+  }
+
+  .receipt-modal-header,
+  .receipt-modal-actions {
+    padding: 0.9rem 1rem;
+  }
+
+  .receipt-preview {
+    padding: 0.75rem;
+  }
+
+  .receipt-preview .receipt {
+    font-size: 11px;
+  }
+
+  .receipt-preview .receipt-item {
+    grid-template-columns: 24px minmax(0, 1fr) 24px 58px;
   }
 }
 

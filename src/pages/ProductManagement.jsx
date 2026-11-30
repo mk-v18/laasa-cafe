@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { auth } from "../firebase";
 import "./ProductManagement.css";
 import { useNavigate } from "react-router-dom";
@@ -11,6 +11,7 @@ function ProductManagement() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
   const navigate = useNavigate();
 
   const getToken = async () => {
@@ -81,6 +82,30 @@ function ProductManagement() {
     return category ? category.name : "Unknown";
   };
 
+  // Search index: built once when data loads, so each keystroke is a quick lookup.
+  const searchIndex = useMemo(
+    () =>
+      items.map((item) => ({
+        item,
+        text: `${item.name} ${getCategoryName(item.categoryId)} ${item.price}`.toLowerCase(),
+      })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [items, categories]
+  );
+
+  // All typed words must match (any order); results update instantly.
+  const filteredItems = useMemo(() => {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+
+    if (words.length === 0) {
+      return items;
+    }
+
+    return searchIndex
+      .filter((entry) => words.every((w) => entry.text.includes(w)))
+      .map((entry) => entry.item);
+  }, [items, searchIndex, query]);
+
   const handleDelete = async (id) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this product?"
@@ -149,6 +174,50 @@ function ProductManagement() {
       )}
 
 
+      {/* SEARCH */}
+      {!loading && items.length > 0 && (
+        <div className="pm-search-row">
+          <div className="pm-search">
+            <svg
+              className="pm-search-icon"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+            >
+              <circle cx="9" cy="9" r="5.5" />
+              <path d="M13.2 13.2L17 17" strokeLinecap="round" />
+            </svg>
+
+            <input
+              type="search"
+              className="pm-search-input"
+              placeholder="Search products or categories..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label="Search products"
+            />
+
+            {query && (
+              <button
+                className="pm-search-clear"
+                aria-label="Clear search"
+                onClick={() => setQuery("")}
+              >
+                &times;
+              </button>
+            )}
+          </div>
+
+          <span className="pm-search-count">
+            {query
+              ? `${filteredItems.length} of ${items.length} products`
+              : `${items.length} products`}
+          </span>
+        </div>
+      )}
+
+
       {/* CONTENT */}
       {loading ? (
         <div className="loading">
@@ -171,6 +240,16 @@ function ProductManagement() {
           </button>
         </div>
 
+      ) : filteredItems.length === 0 ? (
+
+        <div className="empty-state">
+          <h2>No products found</h2>
+
+          <p>
+            Nothing matches &ldquo;{query}&rdquo;. Try a different name or category.
+          </p>
+        </div>
+
       ) : (
 
         <div className="product-table-container">
@@ -189,7 +268,7 @@ function ProductManagement() {
 
             <tbody>
 
-              {items.map((item) => (
+              {filteredItems.map((item) => (
 
                 <tr key={item.id}>
 
@@ -198,11 +277,13 @@ function ProductManagement() {
 
                     <div className="product-info">
 
-                      <img
-                        src={item.imageUrl}
-                        alt={item.name}
-                        className="product-image"
-                      />
+                      {item.imageUrl && (
+                        <img
+                          src={item.imageUrl}
+                          alt={item.name}
+                          className="product-image"
+                        />
+                      )}
 
                       <div>
                         <strong>{item.name}</strong>
