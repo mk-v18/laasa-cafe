@@ -210,9 +210,12 @@ export default function MenuHome() {
   useEffect(() => {
     if (!bill) return;
 
-    const timer = setTimeout(() => {
-      window.print();
-    }, 300);
+    // Print as soon as the receipt has been painted (2 frames, ~30ms)
+    // instead of waiting a fixed 300ms.
+    let frame2;
+    const frame1 = requestAnimationFrame(() => {
+      frame2 = requestAnimationFrame(() => window.print());
+    });
 
     // FIX: clear the bill once the print dialog closes, so the Receipt
     // node doesn't sit in the DOM indefinitely after printing finishes
@@ -222,7 +225,8 @@ export default function MenuHome() {
     window.addEventListener("afterprint", handleAfterPrint);
 
     return () => {
-      clearTimeout(timer);
+      cancelAnimationFrame(frame1);
+      cancelAnimationFrame(frame2);
       window.removeEventListener("afterprint", handleAfterPrint);
     };
   }, [bill]);

@@ -5,7 +5,7 @@ function PublicOnlyRoute({ children }) {
   const { user, isAdmin, loading } = useAuth();
 
   if (loading) {
-    return <div className="auth-loading">Loading...</div>;
+    return <div className="auth-loading" style={{ minHeight: "100vh", background: "#faf6ec" }} />;
   }
 
   if (user && isAdmin) {
