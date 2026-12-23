@@ -716,3 +716,47 @@
     transition: none;
   }
 }
+/* ---------- All items sold ---------- */
+.dashboard-items-sold {
+  margin-bottom: 1.25rem;
+}
+
+.items-sold-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Greys out View / Print when there is nothing to show */
+.bill-view-btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.dashboard-items-sold tfoot td {
+  padding: 0.8rem 0.75rem;
+  border-top: 2px solid var(--mh-olive);
+  font-weight: 700;
+  color: var(--mh-olive-deep);
+}
+
+/* Wider amount column: day totals are longer than single-bill amounts */
+.items-report .receipt-item {
+  grid-template-columns: 28px minmax(0, 1fr) 28px 72px;
+}
+
+/* While a popup is open, remove the page behind it from the printout.
+   visibility:hidden alone still takes up space and feeds blank paper. */
+@media print {
+  body:has(.receipt-modal-overlay) #root {
+    display: none;
+  }
+}
+
+/* Only 4 short columns, so fit phone screens without sideways scrolling */
+.dashboard-items-sold .bill-table {
+  min-width: 0;
+}
+
+.dashboard-items-sold tfoot td {
+  padding-inline: 1.1rem; /* line up with the rows above */
+}

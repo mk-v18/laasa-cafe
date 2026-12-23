@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { auth } from "../firebase";
 import { getBills } from "../services/api";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import Receipt from "../components/Receipt";
+import ItemsReport from "../components/ItemsReport";
 import "./Dashboard.css";
 
 function getBillDate(bill) {
@@ -57,6 +58,9 @@ function Dashboard() {
   const [customTo, setCustomTo] = useState("");
 
   const [selectedBill, setSelectedBill] = useState(null);
+
+  // Controls the "items sold" report popup
+  const [showReport, setShowReport] = useState(false);
 
   useEffect(() => {
     loadDashboard();
@@ -130,7 +134,7 @@ function Dashboard() {
           : null;
 
         const toDate = customTo
-          ? new Date(`${customTo}T23:59:59`)
+          ? new Date(`${customTo}T23:59:59.999`) // include the whole last second
           : null;
 
         if (fromDate && billDate < fromDate) {
@@ -179,10 +183,10 @@ function Dashboard() {
   }, [filteredBills]);
 
   // --------------------------------
-  // TOP SELLING ITEMS
+  // ALL ITEMS SOLD (+ TOP 5)
   // --------------------------------
 
-  const topItems = useMemo(() => {
+  const soldItems = useMemo(() => {
     const itemMap = {};
 
     filteredBills.forEach((bill) => {
@@ -191,6 +195,7 @@ function Dashboard() {
 
         if (!itemMap[itemId]) {
           itemMap[itemId] = {
+            id: itemId, // unique React key (names can repeat)
             name: item.name,
             quantity: 0,
             sales: 0,
@@ -207,10 +212,13 @@ function Dashboard() {
       });
     });
 
-    return Object.values(itemMap)
-      .sort((a, b) => b.quantity - a.quantity)
-      .slice(0, 5);
+    // Every item, best sellers first; ties are ordered by amount
+    return Object.values(itemMap).sort(
+      (a, b) => b.quantity - a.quantity || b.sales - a.sales
+    );
   }, [filteredBills]);
+
+  const topItems = soldItems.slice(0, 5);
 
   // --------------------------------
   // RECENT BILLS
@@ -228,6 +236,29 @@ function Dashboard() {
     all: "All Time",
     custom: "Custom",
   }[filter];
+
+  // Real date(s) for the report heading, so a printout is still clear later
+  const reportPeriod = (() => {
+    const day = (value) => formatDate(new Date(`${value}T00:00:00`));
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    if (filter === "today") return formatDate(new Date());
+    if (filter === "yesterday") return formatDate(yesterday);
+    if (filter === "custom" && (customFrom || customTo)) {
+      if (customFrom === customTo) return day(customFrom);
+      return `${customFrom ? day(customFrom) : "Start"} to ${
+        customTo ? day(customTo) : "Today"
+      }`;
+    }
+    return "All Time";
+  })();
+
+  // Open the report first (flushSync renders it immediately), then print
+  const printReport = () => {
+    flushSync(() => setShowReport(true));
+    window.print();
+  };
 
   // --------------------------------
   // LOADING
@@ -443,7 +474,7 @@ function Dashboard() {
 
                 <div
                   className="top-item"
-                  key={item.name}
+                  key={item.id}
                 >
 
                   <span className="top-item-rank">
@@ -542,6 +573,73 @@ function Dashboard() {
           )}
 
         </div>
+
+      </div>
+
+      {/* ALL ITEMS SOLD */}
+
+      <div className="dashboard-card dashboard-items-sold">
+
+        <div className="dashboard-card-header">
+          <div>
+            <h2>All Items Sold</h2>
+            <span>{reportPeriod}</span>
+          </div>
+
+          <div className="items-sold-actions">
+            <button
+              className="bill-view-btn"
+              onClick={() => setShowReport(true)}
+              disabled={soldItems.length === 0}
+            >
+              View
+            </button>
+            <button
+              className="bill-view-btn"
+              onClick={printReport}
+              disabled={soldItems.length === 0}
+            >
+              Print
+            </button>
+          </div>
+        </div>
+
+        {soldItems.length === 0 ? (
+          <p className="dashboard-empty">No sales for this period.</p>
+        ) : (
+          <div className="bill-table-wrapper">
+            <table className="bill-table">
+              <thead>
+                <tr>
+                  <th>S.No</th>
+                  <th>Item</th>
+                  <th>Qty Sold</th>
+                  <th>Amount</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {soldItems.map((item, index) => (
+                  <tr key={item.id}>
+                    <td>{index + 1}</td>
+                    <td>{item.name}</td>
+                    <td>{item.quantity}</td>
+                    <td>₹{item.sales.toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+
+              {/* Grand total for the selected period */}
+              <tfoot>
+                <tr>
+                  <td colSpan={2}>Total ({soldItems.length} different items)</td>
+                  <td>{stats.items}</td>
+                  <td>₹{stats.sales.toFixed(2)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        )}
 
       </div>
 
@@ -660,6 +758,46 @@ function Dashboard() {
         )}
 
       </div>
+
+      {/* ITEMS SOLD REPORT MODAL */}
+
+      {showReport && createPortal(
+        <div
+          className="receipt-modal-overlay"
+          onClick={() => setShowReport(false)}
+        >
+          <div
+            className="receipt-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="receipt-modal-header">
+              <h2>Items Sold</h2>
+              <button onClick={() => setShowReport(false)}>×</button>
+            </div>
+
+            <div className="receipt-preview">
+              <ItemsReport
+                items={soldItems}
+                period={reportPeriod}
+                billCount={stats.bills}
+                totalQuantity={stats.items}
+                totalSales={stats.sales}
+              />
+            </div>
+
+            <div className="receipt-modal-actions">
+              <button onClick={() => window.print()}>Print Report</button>
+              <button
+                className="secondary"
+                onClick={() => setShowReport(false)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
 
       {/* RECEIPT MODAL */}
 
