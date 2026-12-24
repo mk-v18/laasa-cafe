@@ -19,6 +19,16 @@ const NAV_ITEMS = [
       </svg>
     ),
   },
+  // Table orders
+  {
+    to: '/tables',
+    label: 'Tables',
+    icon: (
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6">
+        <path d="M2.5 7h15M4.5 7v9M15.5 7v9M5 4.5h10" strokeLinecap="round" />
+      </svg>
+    ),
+  },
   {
     to: '/dashboard',
     label: 'Dashboard',

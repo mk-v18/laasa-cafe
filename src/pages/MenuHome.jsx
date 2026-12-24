@@ -108,8 +108,15 @@ const MenuCard = memo(function MenuCard({ item, qty, onChange }) {
   )
 })
 
-export default function MenuHome() {
-  const [cart, setCart] = useState({})
+// With a `table` prop this screen takes/edits that table's order (Save)
+// instead of printing a counter bill.
+export default function MenuHome({ table, onSave, onBack }) {
+  // Editing starts with the saved order already in the cart
+  const [cart, setCart] = useState(() =>
+    Object.fromEntries((table?.order?.items || []).map((l) => [l.itemId, l.quantity]))
+  )
+  // Save/print errors show in the cart panel, without replacing the whole menu
+  const [actionError, setActionError] = useState("")
   const [categories, setCategories] = useState([]);
   const [items, setItems] = useState([]);
   const [printing, setPrinting] = useState(false);
@@ -167,10 +174,24 @@ export default function MenuHome() {
     [categories, matchedIds]
   )
 
-  const cartItems = useMemo(() => flatItems.filter((item) => cart[item.id] > 0), [flatItems, cart])
+  // Saved lines keep their ordered price, and stay listed even if the
+  // item has since been deleted from the menu
+  const cartSource = useMemo(() => {
+    const saved = new Map((table?.order?.items || []).map((l) => [l.itemId, l]))
+    const list = flatItems.map((item) =>
+      saved.has(item.id) ? { ...item, price: saved.get(item.id).price } : item
+    )
+    const known = new Set(flatItems.map((item) => item.id))
+    saved.forEach((l, id) => {
+      if (!known.has(id)) list.push({ id, name: l.name, price: l.price, categoryIcon: "restaurant" })
+    })
+    return list
+  }, [flatItems, table])
+
+  const cartItems = useMemo(() => cartSource.filter((item) => cart[item.id] > 0), [cartSource, cart])
 
   const cartCount = Object.values(cart).reduce((sum, qty) => sum + qty, 0)
-  const cartTotal = flatItems.reduce((sum, item) => sum + (cart[item.id] || 0) * item.price, 0)
+  const cartTotal = cartSource.reduce((sum, item) => sum + (cart[item.id] || 0) * item.price, 0)
 
   // Keep the last non-empty cart so the panel doesn't go blank while it slides closed
   const liveCart = { cartItems, cart, cartCount, cartTotal }
@@ -283,7 +304,7 @@ export default function MenuHome() {
 
     try {
       setPrinting(true);
-      setError("");
+      setActionError("");
 
       const user = auth.currentUser;
 
@@ -326,11 +347,23 @@ export default function MenuHome() {
 
     } catch (error) {
       console.error("Print bill error:", error);
-      setError(error.message || "Failed to create bill");
+      setActionError(error.message || "Failed to create bill");
     } finally {
       setPrinting(false);
     }
   };
+
+  // Table mode: save the order to the table (no bill is printed yet)
+  const handleSaveOrder = async () => {
+    try {
+      setPrinting(true)
+      setActionError("")
+      await onSave(cartItems.map((item) => ({ itemId: item.id, quantity: cart[item.id] })))
+    } catch (error) {
+      setActionError(error.message)
+      setPrinting(false)
+    }
+  }
 
   if (loading) {
     return (
@@ -362,7 +395,10 @@ export default function MenuHome() {
       <div className="mh-body">
       <div className="mh-content">
       <div className="mh-page-head" style={{ display: "block", textAlign: "left" }}>
-        <h1 style={{ textAlign: "left" }}>Menu Items</h1>
+        {table && (
+          <button className="mh-cart-clear" onClick={onBack}>&larr; Back to tables</button>
+        )}
+        <h1 style={{ textAlign: "left" }}>{table ? `Order for ${table.name}` : "Menu Items"}</h1>
 
         <div
           className="mh-search"
@@ -471,12 +507,13 @@ export default function MenuHome() {
               <span>Total</span>
               <span className="mh-cart-drawer-total">₹{view.cartTotal}</span>
             </div>
+            {actionError && <p role="alert">{actionError}</p>}
             <button
               className="mh-print-btn"
-              onClick={handlePrintBill}
+              onClick={table ? handleSaveOrder : handlePrintBill}
               disabled={printing}
             >
-              {printing ? "Preparing Bill..." : "Print Bill"}
+              {table ? (printing ? "Saving..." : "Save Order") : printing ? "Preparing Bill..." : "Print Bill"}
             </button>
           </div>
         </aside>

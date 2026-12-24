@@ -8,6 +8,7 @@ import AddProduct from "../pages/AddProduct";
 import ProductManagement from "../pages/ProductManagement";
 import EditProduct from "../pages/EditProduct";
 import CategoryManager from "../pages/CategoryManager";
+import Tables from "../pages/Tables";
 
 const router = createBrowserRouter([
   {
@@ -27,6 +28,12 @@ const router = createBrowserRouter([
       {
         index: true,
         element: <MenuHome />,
+      },
+
+      // Table orders
+      {
+        path: "tables",
+        element: <Tables />,
       },
 
       {

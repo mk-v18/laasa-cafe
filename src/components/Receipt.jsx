@@ -22,6 +22,14 @@ function Receipt({ bill }) {
             <strong>{bill.billNumber}</strong>
           </div>
 
+          {/* Shown only for table orders */}
+          {bill.tableName && (
+            <div>
+              <span>Table:</span>
+              <strong>{bill.tableName}</strong>
+            </div>
+          )}
+
           <div>
             <span>Date:</span>
             <span>{date.toLocaleDateString("en-IN")}</span>

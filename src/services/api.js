@@ -162,3 +162,24 @@ export const getBills = async (token) => {
 
   return data;
 };
+
+// ---------- Tables ----------
+// One helper for every table request
+export const tableRequest = async (token, path = "", method = "GET", body) => {
+  const response = await fetch(`${API_URL}/tables${path}`, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Table request failed");
+  }
+
+  return data;
+};

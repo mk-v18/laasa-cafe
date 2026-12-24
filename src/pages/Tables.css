@@ -1,0 +1,31 @@
+/* .dashboard-page centres its children; here everything lines up on the left like the menu page */
+.dashboard-page.tables-page > * { margin-left: 0; margin-right: 0; }
+
+/* ---------- Add table ---------- */
+.table-add { display: flex; gap: 0.6rem; max-width: 720px; margin-bottom: 1.75rem; }
+.table-add input { flex: 1; min-width: 0; font: inherit; color: var(--mh-ink); background: var(--mh-paper-raised); padding: 0.8rem 1.1rem; border-radius: 999px; border: 1.4px solid var(--mh-rule); }
+.table-add input:focus { outline: 2px solid var(--mh-olive); outline-offset: 1px; }
+.table-add button { font: inherit; font-weight: 600; font-size: 0.85rem; padding: 0 1.4rem; border: 0; border-radius: 999px; background: var(--mh-olive); color: var(--mh-paper-raised); cursor: pointer; white-space: nowrap; }
+
+/* ---------- Table cards ---------- */
+.table-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.table-card { display: flex; flex-direction: column; gap: 0.9rem; min-height: 215px; padding: 1.1rem; background: var(--mh-paper-raised); border: 1.4px solid var(--mh-rule); border-radius: 16px; }
+.table-card--busy { border-color: var(--mh-gold); background: #fbf2dc; }
+
+.table-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.table-head h2 { margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 1.25rem; overflow-wrap: anywhere; }
+.table-status { font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.7rem; border-radius: 999px; background: var(--mh-olive-pale); color: var(--mh-olive-deep); }
+.table-card--busy .table-status { background: var(--mh-gold); color: #fff; }
+
+.table-body { display: flex; flex-direction: column; flex: 1; font-size: 0.82rem; color: var(--mh-ink-soft); }
+.table-total { font-family: 'Fraunces', Georgia, serif; font-size: 1.7rem; color: var(--mh-ink); }
+
+/* ---------- Buttons ---------- */
+.table-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.table-btn, .table-take { font: inherit; font-weight: 600; font-size: 0.82rem; padding: 0.6rem; border-radius: 10px; border: 1.4px solid var(--mh-olive); background: var(--mh-paper-raised); color: var(--mh-olive-deep); cursor: pointer; }
+.table-btn--solid { background: var(--mh-olive); color: var(--mh-paper-raised); }
+.table-take { flex: 1; border-style: dashed; font-size: 0.95rem; }
+.table-take:hover { background: var(--mh-olive-pale); }
+.table-link { align-self: center; border: 0; background: none; font: inherit; font-size: 0.76rem; color: var(--mh-nonveg); cursor: pointer; }
+
+.table-question { margin: 0; padding: 0.9rem 1.4rem 0; text-align: center; font-weight: 600; }
